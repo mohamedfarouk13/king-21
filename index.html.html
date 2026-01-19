@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>النواقص - King Pharmacy</title>
+<!-- Google Fonts for Arabic -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Tajawal:wght@400;500;700&family=Amiri:wght@400;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:Arial,sans-serif; background:#f5f5f5; color:#333; direction:rtl; transition:background 0.3s, color 0.3s; }
+
+/* Dark Mode */
+body.dark-mode { background:#1e293b; color:#e2e8f0; }
+body.dark-mode .header { background:linear-gradient(135deg,#991b1b,#7f1d1d); }
+body.dark-mode .stat-card,
+body.dark-mode .type-tabs,
+body.dark-mode .status-tabs,
+body.dark-mode .card,
+body.dark-mode table,
+body.dark-mode .modal-content,
+body.dark-mode .empty-state { background:#334155; color:#e2e8f0; border-color:#475569; }
+body.dark-mode .form-input,
+body.dark-mode .form-select,
+body.dark-mode .form-textarea,
+body.dark-mode .search-input { background:#1e293b; color:#e2e8f0; border-color:#475569; }
+body.dark-mode th { background:#991b1b; }
+body.dark-mode td { border-bottom-color:#475569; }
+body.dark-mode tr:hover { background:#475569; }
+
+.header { background:linear-gradient(135deg,#ef4444,#dc2626); color:white; padding:40px 20px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.15); position:relative; }
+.header h1 { font-size:2.5em; margin-bottom:10px; }
+.header p { font-size:1.2em; opacity:0.95; }
+.settings-btn { position:absolute; top:20px; left:20px; background:rgba(255,255,255,0.2); border:2px solid white; color:white; padding:12px 16px; border-radius:50%; cursor:pointer; font-size:1.5em; transition:0.3s; }
+.settings-btn:hover { background:rgba(255,255,255,0.3); transform:rotate(90deg); }
+
+.container { max-width:1400px; margin:30px auto; padding:20px; }
+
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:15px; margin-bottom:25px; }
+.stat-card { background:white; padding:20px; border-radius:12px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+.stat-number { font-size:2.5em; font-weight:bold; }
+.stat-label { color:#64748b; margin-top:5px; font-size:0.95em; }
+
+.type-tabs { display:flex; gap:10px; margin-bottom:20px; border-bottom:3px solid #e2e8f0; flex-wrap:wrap; background:white; padding:15px; border-radius:12px 12px 0 0; box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+.type-tab { background:none; border:none; padding:15px 30px; cursor:pointer; font-size:1.2em; font-weight:700; border-bottom:5px solid transparent; transition:0.3s; border-radius:8px 8px 0 0; }
+.type-tab:hover { background:#f8fafc; }
+.type-tab.active { background:#eff6ff; }
+.type-tab.companies.active { border-bottom-color:#3b82f6; color:#3b82f6; }
+.type-tab.stores.active { border-bottom-color:#10b981; color:#10b981; }
+.type-tab.accessories.active { border-bottom-color:#f59e0b; color:#f59e0b; }
+
+.status-tabs { display:flex; gap:10px; margin-bottom:20px; border-bottom:3px solid #e2e8f0; flex-wrap:wrap; background:white; padding:15px; box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+.status-tab { background:none; border:none; padding:12px 25px; cursor:pointer; font-size:1.1em; font-weight:600; border-bottom:4px solid transparent; transition:0.3s; }
+.status-tab:hover { background:#fee2e2; }
+.status-tab.active { border-bottom-color:#ef4444; color:#ef4444; background:#fff5f5; }
+
+.view-btns { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+.view-btn { background:#f8fafc; border:2px solid #e2e8f0; padding:12px 20px; border-radius:10px; cursor:pointer; font-size:1em; font-weight:600; transition:0.3s; }
+.view-btn:hover { background:#e2e8f0; transform:translateY(-2px); }
+.view-btn.active { background:#ef4444; color:white; border-color:#ef4444; }
+
+.actions { margin-bottom:25px; }
+.btn { background:#ef4444; color:white; border:none; padding:12px 24px; border-radius:10px; cursor:pointer; font-size:1em; font-weight:600; margin:5px; transition:0.3s; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+.btn:hover { background:#dc2626; transform:translateY(-2px); }
+.btn-success { background:#10b981; } .btn-success:hover { background:#059669; }
+.btn-info { background:#3b82f6; } .btn-info:hover { background:#2563eb; }
+.btn-warning { background:#f59e0b; } .btn-warning:hover { background:#d97706; }
+.btn-purple { background:#8b5cf6; } .btn-purple:hover { background:#7c3aed; }
+
+.search-box { margin-bottom:20px; }
+.search-input { width:100%; max-width:500px; padding:12px 20px; border:2px solid #e2e8f0; border-radius:10px; font-size:1em; }
+.search-input:focus { outline:none; border-color:#ef4444; }
+
+.cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:20px; }
+.card { background:white; border:2px solid #e2e8f0; padding:25px; border-radius:15px; box-shadow:0 2px 10px rgba(0,0,0,0.08); transition:0.3s; position:relative; }
+.card:hover { transform:translateY(-5px); box-shadow:0 8px 20px rgba(0,0,0,0.15); border-color:#ef4444; }
+
+.card-checkbox { position:absolute; top:15px; left:15px; }
+.card-checkbox input { width:20px; height:20px; cursor:pointer; }
+
+.type-badge { display:inline-block; padding:6px 14px; border-radius:20px; font-size:0.85em; font-weight:bold; margin-bottom:10px; }
+.type-badge.companies { background:#dbeafe; color:#1e40af; }
+.type-badge.stores { background:#d1fae5; color:#065f46; }
+.type-badge.accessories { background:#fef3c7; color:#92400e; }
+
+.status-badge { display:inline-block; padding:6px 14px; border-radius:20px; font-size:0.85em; font-weight:bold; margin-bottom:10px; margin-right:5px; }
+.status-badge.general { background:#fee2e2; color:#dc2626; }
+.status-badge.onorder { background:#d1fae5; color:#059669; }
+.status-badge.market { background:#fef3c7; color:#d97706; }
+
+.card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:15px; }
+.card-icon { font-size:2.5em; }
+.card-title { font-size:1.4em; font-weight:bold; margin-bottom:10px; color:#1e293b; }
+.card-qty { font-size:1.1em; font-weight:600; color:#1e293b; margin:8px 0; }
+.card-date { font-size:0.9em; color:#94a3b8; margin:5px 0; }
+.card-added-date { font-size:0.85em; color:#64748b; font-style:italic; margin:5px 0; }
+.card-notes { background:#f8fafc; padding:10px; border-radius:8px; margin:10px 0; font-size:0.9em; color:#475569; }
+.customer-box { background:#fef3c7; padding:10px; border-radius:8px; margin:10px 0; font-size:0.9em; font-weight:600; }
+
+.card-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:15px; }
+.card-btn { padding:8px 16px; border:none; border-radius:8px; cursor:pointer; font-size:0.9em; font-weight:600; transition:0.3s; }
+.card-btn-edit { background:#3b82f6; color:white; } .card-btn-edit:hover { background:#2563eb; }
+.card-btn-delete { background:#ef4444; color:white; } .card-btn-delete:hover { background:#dc2626; }
+.card-btn-move { background:#10b981; color:white; } .card-btn-move:hover { background:#059669; }
+.card-btn-market { background:#f59e0b; color:white; } .card-btn-market:hover { background:#d97706; }
+.card-btn-return { background:#64748b; color:white; } .card-btn-return:hover { background:#475569; }
+.card-btn-received { background:#16a34a; color:white; font-weight:700; } .card-btn-received:hover { background:#15803d; }
+
+table { width:100%; background:white; border-radius:15px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+th { background:#ef4444; color:white; padding:15px; text-align:right; font-size:1em; font-weight:600; }
+td { padding:15px; border-bottom:1px solid #e2e8f0; font-size:0.95em; }
+tr:hover { background:#fee2e2; }
+
+.modal { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:1000; align-items:center; justify-content:center; }
+.modal.active { display:flex; }
+.modal-content { background:white; padding:35px; border-radius:20px; max-width:650px; width:90%; box-shadow:0 10px 40px rgba(0,0,0,0.3); max-height:90vh; overflow-y:auto; }
+.modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; padding-bottom:20px; border-bottom:3px solid #e2e8f0; }
+.modal-title { font-size:1.8em; font-weight:bold; color:#1e293b; }
+.modal-close { background:none; border:none; font-size:2.5em; cursor:pointer; color:#94a3b8; line-height:1; }
+.modal-close:hover { color:#ef4444; }
+
+.form-group { margin-bottom:20px; }
+.form-label { display:block; margin-bottom:8px; font-weight:bold; font-size:1em; color:#1e293b; }
+.form-input, .form-select, .form-textarea { width:100%; padding:12px 15px; border:2px solid #e2e8f0; border-radius:10px; font-size:1em; transition:0.3s; font-family:inherit; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { outline:none; border-color:#ef4444; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+
+.color-options { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:10px; }
+.color-option { padding:15px; border:3px solid #e2e8f0; border-radius:10px; cursor:pointer; text-align:center; font-weight:600; transition:0.3s; }
+.color-option:hover { transform:scale(1.05); }
+.color-option.active { border-color:#ef4444; box-shadow:0 0 0 3px rgba(239,68,68,0.2); }
+
+.toggle-switch { position:relative; display:inline-block; width:60px; height:30px; }
+.toggle-switch input { opacity:0; width:0; height:0; }
+.toggle-slider { position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background:#cbd5e1; border-radius:30px; transition:0.3s; }
+.toggle-slider:before { position:absolute; content:""; height:22px; width:22px; left:4px; bottom:4px; background:white; border-radius:50%; transition:0.3s; }
+input:checked + .toggle-slider { background:#10b981; }
+input:checked + .toggle-slider:before { transform:translateX(30px); }
+
+.empty-state { text-align:center; padding:60px 20px; background:white; border-radius:15px; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+.empty-icon { font-size:5em; margin-bottom:20px; opacity:0.5; }
+.empty-title { font-size:1.5em; font-weight:bold; color:#64748b; margin-bottom:10px; }
+
+.whatsapp-container { background:#dcf8c6; padding:30px; border-radius:15px; box-shadow:0 2px 10px rgba(0,0,0,0.1); }
+.whatsapp-header { font-size:1.3em; font-weight:bold; color:#075e54; margin-bottom:15px; }
+.whatsapp-content { background:white; padding:25px; border-radius:10px; font-family:monospace; white-space:pre-wrap; line-height:1.8; color:#333; }
+
+@media print {
+    .header, .actions, .search-box, .view-btns, .type-tabs, .status-tabs, .settings-btn { display:none !important; }
+    .card-checkbox, .card-actions { display:none !important; }
+    body { background:white; }
+    .card { page-break-inside:avoid; }
+}
+
+@media (max-width:768px) {
+    .cards-grid { grid-template-columns:1fr; }
+    .form-row { grid-template-columns:1fr; }
+    .color-options { grid-template-columns:repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <button class="settings-btn" onclick="openSettings()">⚙️</button>
+    <button class="settings-btn" onclick="goHome()" style="right:20px; left:auto;">🏠</button>
+    <h1>🛒❌ إدارة النواقص</h1>
+    <p>نظام شامل ومتكامل لإدارة الأصناف الناقصة</p>
+</div>
+
+<div class="container">
+    
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-number" style="color:#3b82f6;" id="statCompanies">0</div>
+            <div class="stat-label">🏢 شركات</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" style="color:#10b981;" id="statStores">0</div>
+            <div class="stat-label">🏪 مخازن</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" style="color:#f59e0b;" id="statAccessories">0</div>
+            <div class="stat-label">🔧 إكسسوارات</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" style="color:#2563eb;" id="statTotal">0</div>
+            <div class="stat-label">📊 الإجمالي</div>
+        </div>
+    </div>
+    
+    <div class="type-tabs">
+        <button class="type-tab companies active" onclick="switchType('companies')">🏢 شركات</button>
+        <button class="type-tab stores" onclick="switchType('stores')">🏪 مخازن</button>
+        <button class="type-tab accessories" onclick="switchType('accessories')">🔧 إكسسوارات</button>
+    </div>
+    
+    <div class="status-tabs">
+        <button class="status-tab active" onclick="switchStatus('general')">📦 عامة</button>
+        <button class="status-tab" onclick="switchStatus('onorder')">🔄 تحت الطلب</button>
+        <button class="status-tab" onclick="switchStatus('market')">🛍️ نواقص السوق</button>
+    </div>
+    
+    <div class="search-box">
+        <input type="text" class="search-input" id="searchInput" placeholder="🔍 بحث في النواقص..." onkeyup="searchItems()">
+    </div>
+    
+    <div class="view-btns">
+        <button class="view-btn active" onclick="switchView('cards')">🗂️ بطاقات</button>
+        <button class="view-btn" onclick="switchView('table')">📊 جدول</button>
+        <button class="view-btn" onclick="switchView('list')">📋 قائمة</button>
+        <button class="view-btn" onclick="switchView('whatsapp')">📱 WhatsApp</button>
+    </div>
+    
+    <div class="actions">
+        <button class="btn btn-success" onclick="openAddModal()">➕ إضافة صنف ناقص</button>
+        <button class="btn btn-info" onclick="loadItems()">🔄 تحديث</button>
+        <button class="btn btn-warning" onclick="sendSelectedWhatsApp()">📱 إرسال المحدد</button>
+        <button class="btn btn-purple" onclick="printList()">🖨️ طباعة</button>
+        <button class="btn" onclick="selectAll()">☑️ تحديد الكل</button>
+        <button class="btn" onclick="deselectAll()">⬜ إلغاء التحديد</button>
+    </div>
+    
+    <div id="content"></div>
+    
+</div>
+
+<!-- Item Modal -->
+<div id="itemModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title" id="modalTitle">➕ إضافة صنف ناقص</div>
+            <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        
+        <form id="itemForm" onsubmit="saveItem(); return false;">
+            <div class="form-group">
+                <label class="form-label">اسم الصنف: <span style="color:red;">*</span></label>
+                <input type="text" class="form-input" id="itemName" placeholder="مثال: باراسيتامول 500مجم" required>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">الكمية: <span style="color:red;">*</span></label>
+                    <input type="number" class="form-input" id="itemQty" placeholder="100" required min="1">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">النوع:</label>
+                    <select class="form-select" id="itemType">
+                        <option value="companies">🏢 شركة</option>
+                        <option value="stores">🏪 مخزن</option>
+                        <option value="accessories">🔧 إكسسوار</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">الحالة:</label>
+                <select class="form-select" id="itemStatus">
+                    <option value="general">📦 عامة</option>
+                    <option value="onorder">🔄 تحت الطلب</option>
+                    <option value="market">🛍️ نواقص السوق</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">ملاحظات:</label>
+                <textarea class="form-textarea" id="itemNotes" rows="3"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                    <input type="checkbox" id="itemCustomerRequest" style="width:18px; height:18px;" onchange="toggleCustomerName()">
+                    <span>👤 مطلوب من عميل</span>
+                </label>
+                <input type="text" class="form-input" id="itemCustomerName" placeholder="اسم العميل" style="margin-top:10px; display:none;">
+            </div>
+            
+            <input type="hidden" id="editId">
+            
+            <button type="submit" class="btn btn-success">💾 حفظ</button>
+            <button type="button" class="btn" onclick="closeModal()">❌ إلغاء</button>
+        </form>
+    </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">⚙️ الإعدادات</div>
+            <button class="modal-close" onclick="closeSettings()">×</button>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">🌙 الوضع الليلي (Dark Mode):</label>
+            <label class="toggle-switch">
+                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">🎨 لون الخلفية:</label>
+            <div class="color-options">
+                <div class="color-option active" data-bg="#f5f5f5" style="background:#f5f5f5;" onclick="changeBackground('#f5f5f5')">أبيض</div>
+                <div class="color-option" data-bg="#e0f2fe" style="background:#e0f2fe;" onclick="changeBackground('#e0f2fe')">أزرق فاتح</div>
+                <div class="color-option" data-bg="#d1fae5" style="background:#d1fae5;" onclick="changeBackground('#d1fae5')">أخضر فاتح</div>
+                <div class="color-option" data-bg="#fef3c7" style="background:#fef3c7;" onclick="changeBackground('#fef3c7')">بيج</div>
+                <div class="color-option" data-bg="#fce7f3" style="background:#fce7f3;" onclick="changeBackground('#fce7f3')">وردي فاتح</div>
+                <div class="color-option" data-bg="#e5e7eb" style="background:#e5e7eb;" onclick="changeBackground('#e5e7eb')">رمادي فاتح</div>
+                <div class="color-option" data-bg="#fef2f2" style="background:#fef2f2;" onclick="changeBackground('#fef2f2')">أحمر فاتح</div>
+                <div class="color-option" data-bg="#f5f3ff" style="background:#f5f3ff;" onclick="changeBackground('#f5f3ff')">بنفسجي فاتح</div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">✍️ نوع الخط:</label>
+            <select class="form-select" id="fontSelect" onchange="changeFont()">
+                <option value="Arial">Arial (افتراضي)</option>
+                <option value="Cairo">Cairo (القاهرة)</option>
+                <option value="Tajawal">Tajawal (تجوال)</option>
+                <option value="Amiri">Amiri (أميري)</option>
+                <option value="Noto Sans Arabic">Noto Sans Arabic (نوتو)</option>
+                <option value="Tahoma">Tahoma (تاهوما)</option>
+                <option value="Segoe UI">Segoe UI (سيجوي)</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">💾 النسخ الاحتياطي:</label>
+            <button class="btn btn-success" onclick="exportData()" style="width:100%; margin:5px 0;">📥 تصدير البيانات</button>
+            <button class="btn btn-info" onclick="importData()" style="width:100%; margin:5px 0;">📤 استيراد البيانات</button>
+            <button class="btn btn-warning" onclick="openGoogleDrive()" style="width:100%; margin:5px 0;">☁️ فتح Google Drive</button>
+        </div>
+        
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="handleImport()">
+    </div>
+</div>
+
+<script>
+var currentType = 'companies';
+var currentStatus = 'general';
+var currentView = 'cards';
+var shortages = [];
+var settings = {
+    darkMode: false,
+    background: '#f5f5f5',
+    font: 'Arial'
+};
+
+function loadData() {
+    var stored = localStorage.getItem('kpShortagesV3');
+    if (stored) {
+        try {
+            shortages = JSON.parse(stored);
+        } catch(e) {
+            shortages = [];
+        }
+    }
+    updateStats();
+}
+
+function saveData() {
+    localStorage.setItem('kpShortagesV3', JSON.stringify(shortages));
+    updateStats();
+}
+
+function loadSettings() {
+    var stored = localStorage.getItem('kpSettings');
+    if (stored) {
+        try {
+            settings = JSON.parse(stored);
+        } catch(e) {
+            settings = { darkMode: false, background: '#f5f5f5', font: 'Arial' };
+        }
+    }
+    applySettings();
+}
+
+function saveSettings() {
+    localStorage.setItem('kpSettings', JSON.stringify(settings));
+}
+
+function applySettings() {
+    if (settings.darkMode) {
+        document.body.classList.add('dark-mode');
+        document.getElementById('darkModeToggle').checked = true;
+    } else {
+        document.body.classList.remove('dark-mode');
+        if (!settings.darkMode) {
+            document.body.style.background = settings.background;
+        }
+    }
+    
+    // Apply font properly
+    document.body.style.fontFamily = settings.font + ', sans-serif';
+    
+    // Update font select
+    var fontSelect = document.getElementById('fontSelect');
+    if (fontSelect) {
+        fontSelect.value = settings.font;
+    }
+    
+    var colorOptions = document.querySelectorAll('.color-option');
+    for (var i = 0; i < colorOptions.length; i++) {
+        colorOptions[i].classList.remove('active');
+        if (colorOptions[i].getAttribute('data-bg') === settings.background) {
+            colorOptions[i].classList.add('active');
+        }
+    }
+}
+
+function toggleDarkMode() {
+    settings.darkMode = document.getElementById('darkModeToggle').checked;
+    saveSettings();
+    applySettings();
+}
+
+function changeBackground(color) {
+    settings.background = color;
+    saveSettings();
+    applySettings();
+}
+
+function changeFont() {
+    settings.font = document.getElementById('fontSelect').value;
+    document.body.style.fontFamily = settings.font + ', sans-serif';
+    saveSettings();
+}
+
+function openSettings() {
+    document.getElementById('settingsModal').classList.add('active');
+}
+
+function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('active');
+}
+
+function exportData() {
+    var dataStr = JSON.stringify(shortages, null, 2);
+    var dataBlob = new Blob([dataStr], {type: 'application/json'});
+    var url = URL.createObjectURL(dataBlob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'king-pharmacy-shortages-' + new Date().toISOString().split('T')[0] + '.json';
+    link.click();
+    alert('✅ تم تصدير البيانات بنجاح!');
+}
+
+function importData() {
+    document.getElementById('importFile').click();
+}
+
+function handleImport() {
+    var file = document.getElementById('importFile').files[0];
+    if (!file) return;
+    
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            var imported = JSON.parse(e.target.result);
+            if (confirm('⚠️ هل تريد استيراد البيانات؟\n\nسيتم استبدال البيانات الحالية!')) {
+                shortages = imported;
+                saveData();
+                loadItems();
+                alert('✅ تم استيراد البيانات بنجاح!');
+                closeSettings();
+            }
+        } catch(err) {
+            alert('❌ خطأ في قراءة الملف!');
+        }
+    };
+    reader.readAsText(file);
+}
+
+function openGoogleDrive() {
+    window.open('https://drive.google.com', '_blank');
+    alert('💡 تم فتح Google Drive!\n\nقم برفع ملف النسخة الاحتياطية هناك.');
+}
+
+function goHome() {
+    window.location.href = 'king-pharmacy-home.html';
+}
+
+function printList() {
+    window.print();
+}
+
+function updateStats() {
+    var companies = 0, stores = 0, accessories = 0;
+    for (var i = 0; i < shortages.length; i++) {
+        if (shortages[i].type === 'companies') companies++;
+        else if (shortages[i].type === 'stores') stores++;
+        else if (shortages[i].type === 'accessories') accessories++;
+    }
+    document.getElementById('statCompanies').textContent = companies;
+    document.getElementById('statStores').textContent = stores;
+    document.getElementById('statAccessories').textContent = accessories;
+    document.getElementById('statTotal').textContent = shortages.length;
+}
+
+function switchType(type) {
+    currentType = type;
+    var tabs = document.querySelectorAll('.type-tab');
+    for (var i = 0; i < tabs.length; i++) {
+        tabs[i].classList.remove('active');
+    }
+    document.querySelector('.type-tab.' + type).classList.add('active');
+    document.getElementById('searchInput').value = '';
+    loadItems();
+}
+
+function switchStatus(status) {
+    currentStatus = status;
+    var tabs = document.querySelectorAll('.status-tab');
+    for (var i = 0; i < tabs.length; i++) {
+        tabs[i].classList.remove('active');
+    }
+    if (typeof event !== 'undefined' && event && event.target) {
+        event.target.classList.add('active');
+    }
+    document.getElementById('searchInput').value = '';
+    loadItems();
+}
+
+function switchView(view) {
+    currentView = view;
+    var btns = document.querySelectorAll('.view-btn');
+    for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.remove('active');
+    }
+    if (typeof event !== 'undefined' && event && event.target) {
+        event.target.classList.add('active');
+    }
+    loadItems();
+}
+
+function getFilteredItems() {
+    var filtered = [];
+    for (var i = 0; i < shortages.length; i++) {
+        var item = shortages[i];
+        if (item.type === currentType && item.status === currentStatus) {
+            filtered.push(item);
+        }
+    }
+    return filtered;
+}
+
+function loadItems() {
+    loadData();
+    var items = getFilteredItems();
+    var container = document.getElementById('content');
+    
+    if (items.length === 0) {
+        container.innerHTML = '<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-title">لا توجد نواقص</div></div>';
+        return;
+    }
+    
+    if (currentView === 'cards') renderCards(items);
+    else if (currentView === 'table') renderTable(items);
+    else if (currentView === 'list') renderList(items);
+    else if (currentView === 'whatsapp') renderWhatsApp(items);
+}
+
+function renderCards(items) {
+    var html = '<div class="cards-grid">';
+    for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        html += '<div class="card">';
+        html += '<div class="card-checkbox"><input type="checkbox" id="check_' + item.id + '" onchange="toggleSelect(' + item.id + ')"' + (item.selected ? ' checked' : '') + '></div>';
+        html += '<div class="card-header">';
+        html += '<div class="card-icon">' + getTypeIcon(item.type) + '</div>';
+        html += '<div><span class="type-badge ' + item.type + '">' + getTypeName(item.type) + '</span>';
+        html += '<span class="status-badge ' + item.status + '">' + getStatusName(item.status) + '</span></div>';
+        html += '</div>';
+        html += '<div class="card-title">' + item.name + '</div>';
+        if (item.customerRequest && item.customerName) {
+            html += '<div class="customer-box">👤 مطلوب من: ' + item.customerName + '</div>';
+        }
+        html += '<div class="card-qty">📊 الكمية: <strong>' + item.quantity + '</strong></div>';
+        if (item.notes) {
+            html += '<div class="card-notes">📝 ' + item.notes + '</div>';
+        }
+        html += '<div class="card-date">📅 ' + item.date + '</div>';
+        html += '<div class="card-added-date">🕒 ' + item.addedDate + '</div>';
+        
+        html += '<div class="card-actions">';
+        if (item.status === 'general') {
+            html += '<button class="card-btn card-btn-move" onclick="moveToStatus(' + item.id + ', \'onorder\')">✅ تم الطلب</button>';
+            html += '<button class="card-btn card-btn-market" onclick="moveToStatus(' + item.id + ', \'market\')">🛍️ نواقص السوق</button>';
+        } else if (item.status === 'onorder') {
+            html += '<button class="card-btn card-btn-received" onclick="markAsReceived(' + item.id + ')">✅ تم الاستلام</button>';
+            html += '<button class="card-btn card-btn-market" onclick="moveToStatus(' + item.id + ', \'market\')">🛍️ نواقص السوق</button>';
+        } else if (item.status === 'market') {
+            html += '<button class="card-btn card-btn-move" onclick="moveToStatus(' + item.id + ', \'onorder\')">🔄 تحت الطلب</button>';
+            html += '<button class="card-btn card-btn-return" onclick="moveToStatus(' + item.id + ', \'general\')">↩️ رجوع لعامة</button>';
+        }
+        html += '<button class="card-btn card-btn-edit" onclick="editItem(' + item.id + ')">✏️ تعديل</button>';
+        html += '<button class="card-btn card-btn-delete" onclick="deleteItem(' + item.id + ')">🗑️ حذف</button>';
+        html += '</div></div>';
+    }
+    html += '</div>';
+    document.getElementById('content').innerHTML = html;
+}
+
+function renderTable(items) {
+    var html = '<table><thead><tr>';
+    html += '<th style="text-align:center; width:50px;">☑️</th>';
+    html += '<th>الصنف</th><th>الكمية</th><th>عميل</th><th>تاريخ الإضافة</th><th>إجراءات</th>';
+    html += '</tr></thead><tbody>';
+    for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        html += '<tr>';
+        html += '<td style="text-align:center;"><input type="checkbox" id="check_' + item.id + '" onchange="toggleSelect(' + item.id + ')"' + (item.selected ? ' checked' : '') + '></td>';
+        html += '<td><strong>' + item.name + '</strong></td>';
+        html += '<td>' + item.quantity + '</td>';
+        html += '<td>' + (item.customerRequest ? '👤 ' + item.customerName : '-') + '</td>';
+        html += '<td>' + item.addedDate + '</td>';
+        html += '<td>';
+        if (item.status === 'general') {
+            html += '<button class="card-btn card-btn-move" onclick="moveToStatus(' + item.id + ', \'onorder\')">✅</button> ';
+            html += '<button class="card-btn card-btn-market" onclick="moveToStatus(' + item.id + ', \'market\')">🛍️</button> ';
+        } else if (item.status === 'onorder') {
+            html += '<button class="card-btn card-btn-received" onclick="markAsReceived(' + item.id + ')">✅</button> ';
+            html += '<button class="card-btn card-btn-market" onclick="moveToStatus(' + item.id + ', \'market\')">🛍️</button> ';
+        } else if (item.status === 'market') {
+            html += '<button class="card-btn card-btn-move" onclick="moveToStatus(' + item.id + ', \'onorder\')">🔄</button> ';
+            html += '<button class="card-btn card-btn-return" onclick="moveToStatus(' + item.id + ', \'general\')">↩️</button> ';
+        }
+        html += '<button class="card-btn card-btn-edit" onclick="editItem(' + item.id + ')">✏️</button> ';
+        html += '<button class="card-btn card-btn-delete" onclick="deleteItem(' + item.id + ')">🗑️</button>';
+        html += '</td></tr>';
+    }
+    html += '</tbody></table>';
+    document.getElementById('content').innerHTML = html;
+}
+
+function renderList(items) {
+    var html = '';
+    for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        html += '<div class="card" style="margin-bottom:15px;">';
+        html += '<div class="card-checkbox"><input type="checkbox" id="check_' + item.id + '" onchange="toggleSelect(' + item.id + ')"' + (item.selected ? ' checked' : '') + '></div>';
+        html += '<div class="card-title">' + getTypeIcon(item.type) + ' ' + item.name + '</div>';
+        if (item.customerRequest) {
+            html += '<div class="customer-box">👤 مطلوب من: ' + item.customerName + '</div>';
+        }
+        html += '<div class="card-qty">📊 الكمية: ' + item.quantity + '</div>';
+        if (item.notes) html += '<div class="card-notes">📝 ' + item.notes + '</div>';
+        html += '<div class="card-added-date">🕒 ' + item.addedDate + '</div>';
+        html += '<div class="card-actions">';
+        if (item.status === 'general') {
+            html += '<button class="card-btn card-btn-move" onclick="moveToStatus(' + item.id + ', \'onorder\')">✅ تم الطلب</button>';
+            html += '<button class="card-btn card-btn-market" onclick="moveToStatus(' + item.id + ', \'market\')">🛍️ نواقص السوق</button>';
+        } else if (item.status === 'onorder') {
+            html += '<button class="card-btn card-btn-received" onclick="markAsReceived(' + item.id + ')">✅ تم الاستلام</button>';
+            html += '<button class="card-btn card-btn-market" onclick="moveToStatus(' + item.id + ', \'market\')">🛍️ نواقص السوق</button>';
+        } else if (item.status === 'market') {
+            html += '<button class="card-btn card-btn-move" onclick="moveToStatus(' + item.id + ', \'onorder\')">🔄 تحت الطلب</button>';
+            html += '<button class="card-btn card-btn-return" onclick="moveToStatus(' + item.id + ', \'general\')">↩️ رجوع لعامة</button>';
+        }
+        html += '<button class="card-btn card-btn-edit" onclick="editItem(' + item.id + ')">✏️</button>';
+        html += '<button class="card-btn card-btn-delete" onclick="deleteItem(' + item.id + ')">🗑️</button>';
+        html += '</div></div>';
+    }
+    document.getElementById('content').innerHTML = html;
+}
+
+function renderWhatsApp(items) {
+    var text = 'قائمة النواقص\n' + getTypeName(currentType) + ' - ' + getStatusName(currentStatus) + '\n';
+    text += '━━━━━━━━━━━━━━━━━━\n\n';
+    for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        text += (i + 1) + '. ' + item.name + '\n';
+        text += '   الكمية: ' + item.quantity + '\n';
+        if (item.customerRequest) {
+            text += '   👤 مطلوب من: ' + item.customerName + '\n';
+        }
+        text += '\n';
+    }
+    text += '━━━━━━━━━━━━━━━━━━\nالإجمالي: ' + items.length + ' صنف';
+    
+    var html = '<div class="whatsapp-container">';
+    html += '<div class="whatsapp-header">📱 معاينة WhatsApp</div>';
+    html += '<div class="whatsapp-content">' + text + '</div></div>';
+    document.getElementById('content').innerHTML = html;
+}
+
+function getTypeIcon(type) {
+    if (type === 'companies') return '🏢';
+    if (type === 'stores') return '🏪';
+    if (type === 'accessories') return '🔧';
+    return '📦';
+}
+
+function getTypeName(type) {
+    if (type === 'companies') return 'شركة';
+    if (type === 'stores') return 'مخزن';
+    if (type === 'accessories') return 'إكسسوار';
+    return type;
+}
+
+function getStatusName(status) {
+    if (status === 'general') return 'عامة';
+    if (status === 'onorder') return 'تحت الطلب';
+    if (status === 'market') return 'نواقص السوق';
+    return status;
+}
+
+function moveToStatus(id, newStatus) {
+    for (var i = 0; i < shortages.length; i++) {
+        if (shortages[i].id === id) {
+            shortages[i].status = newStatus;
+            break;
+        }
+    }
+    saveData();
+    alert('✅ تم النقل إلى: ' + getStatusName(newStatus));
+    loadItems();
+}
+
+function markAsReceived(id) {
+    if (confirm('✅ هل تم استلام هذا الصنف؟\n\nسيتم حذفه من قائمة النواقص.')) {
+        var newItems = [];
+        for (var i = 0; i < shortages.length; i++) {
+            if (shortages[i].id !== id) {
+                newItems.push(shortages[i]);
+            }
+        }
+        shortages = newItems;
+        saveData();
+        loadItems();
+        alert('✅ تم حذف الصنف - تم الاستلام بنجاح!');
+    }
+}
+
+function toggleSelect(id) {
+    for (var i = 0; i < shortages.length; i++) {
+        if (shortages[i].id === id) {
+            shortages[i].selected = !shortages[i].selected;
+            break;
+        }
+    }
+    saveData();
+}
+
+function selectAll() {
+    var items = getFilteredItems();
+    for (var i = 0; i < items.length; i++) {
+        items[i].selected = true;
+    }
+    saveData();
+    loadItems();
+}
+
+function deselectAll() {
+    for (var i = 0; i < shortages.length; i++) {
+        shortages[i].selected = false;
+    }
+    saveData();
+    loadItems();
+}
+
+function openAddModal() {
+    document.getElementById('modalTitle').textContent = '➕ إضافة صنف ناقص';
+    document.getElementById('itemForm').reset();
+    document.getElementById('itemType').value = currentType;
+    document.getElementById('itemStatus').value = currentStatus;
+    document.getElementById('itemCustomerName').style.display = 'none';
+    document.getElementById('editId').value = '';
+    document.getElementById('itemModal').classList.add('active');
+    document.getElementById('itemName').focus();
+}
+
+function closeModal() {
+    document.getElementById('itemModal').classList.remove('active');
+    document.getElementById('itemForm').reset();
+}
+
+function toggleCustomerName() {
+    var checkbox = document.getElementById('itemCustomerRequest');
+    var nameField = document.getElementById('itemCustomerName');
+    nameField.style.display = checkbox.checked ? 'block' : 'none';
+    if (checkbox.checked) {
+        nameField.focus();
+    }
+}
+
+function saveItem() {
+    var name = document.getElementById('itemName').value.trim();
+    var qty = document.getElementById('itemQty').value.trim();
+    var type = document.getElementById('itemType').value;
+    var status = document.getElementById('itemStatus').value;
+    var notes = document.getElementById('itemNotes').value.trim();
+    var customerReq = document.getElementById('itemCustomerRequest').checked;
+    var customerName = document.getElementById('itemCustomerName').value.trim();
+    var editId = document.getElementById('editId').value;
+    
+    if (!name || !qty) {
+        alert('❌ الرجاء ملء الحقول المطلوبة');
+        return;
+    }
+    
+    if (customerReq && !customerName) {
+        alert('❌ الرجاء إدخال اسم العميل');
+        return;
+    }
+    
+    if (editId) {
+        for (var i = 0; i < shortages.length; i++) {
+            if (shortages[i].id == editId) {
+                shortages[i].name = name;
+                shortages[i].quantity = qty;
+                shortages[i].type = type;
+                shortages[i].status = status;
+                shortages[i].notes = notes;
+                shortages[i].customerRequest = customerReq;
+                shortages[i].customerName = customerName;
+                break;
+            }
+        }
+        alert('✅ تم التحديث بنجاح!');
+    } else {
+        var now = new Date();
+        var newItem = {
+            id: Date.now(),
+            name: name,
+            quantity: qty,
+            type: type,
+            status: status,
+            notes: notes,
+            customerRequest: customerReq,
+            customerName: customerName,
+            date: now.toLocaleDateString('ar-EG'),
+            addedDate: now.toLocaleString('ar-EG'),
+            selected: false
+        };
+        shortages.push(newItem);
+        alert('✅ تمت الإضافة بنجاح!');
+    }
+    
+    saveData();
+    closeModal();
+    
+    currentType = type;
+    currentStatus = status;
+    
+    var typeTabs = document.querySelectorAll('.type-tab');
+    for (var i = 0; i < typeTabs.length; i++) {
+        typeTabs[i].classList.remove('active');
+    }
+    document.querySelector('.type-tab.' + type).classList.add('active');
+    
+    var statusTabs = document.querySelectorAll('.status-tab');
+    for (var i = 0; i < statusTabs.length; i++) {
+        statusTabs[i].classList.remove('active');
+    }
+    var statusIndex = status === 'general' ? 0 : status === 'onorder' ? 1 : 2;
+    statusTabs[statusIndex].classList.add('active');
+    
+    loadItems();
+}
+
+function editItem(id) {
+    var item = null;
+    for (var i = 0; i < shortages.length; i++) {
+        if (shortages[i].id === id) {
+            item = shortages[i];
+            break;
+        }
+    }
+    if (!item) return;
+    
+    document.getElementById('modalTitle').textContent = '✏️ تعديل الصنف';
+    document.getElementById('itemName').value = item.name;
+    document.getElementById('itemQty').value = item.quantity;
+    document.getElementById('itemType').value = item.type;
+    document.getElementById('itemStatus').value = item.status;
+    document.getElementById('itemNotes').value = item.notes || '';
+    document.getElementById('itemCustomerRequest').checked = item.customerRequest || false;
+    document.getElementById('itemCustomerName').value = item.customerName || '';
+    document.getElementById('itemCustomerName').style.display = item.customerRequest ? 'block' : 'none';
+    document.getElementById('editId').value = id;
+    document.getElementById('itemModal').classList.add('active');
+    document.getElementById('itemName').focus();
+}
+
+function deleteItem(id) {
+    if (confirm('🗑️ هل تريد حذف هذا الصنف؟')) {
+        var newItems = [];
+        for (var i = 0; i < shortages.length; i++) {
+            if (shortages[i].id !== id) {
+                newItems.push(shortages[i]);
+            }
+        }
+        shortages = newItems;
+        saveData();
+        loadItems();
+        alert('✅ تم الحذف بنجاح');
+    }
+}
+
+function searchItems() {
+    var term = document.getElementById('searchInput').value.toLowerCase().trim();
+    if (!term) {
+        loadItems();
+        return;
+    }
+    
+    var items = getFilteredItems();
+    var filtered = [];
+    for (var i = 0; i < items.length; i++) {
+        if (items[i].name.toLowerCase().indexOf(term) !== -1 ||
+            (items[i].notes && items[i].notes.toLowerCase().indexOf(term) !== -1) ||
+            (items[i].customerName && items[i].customerName.toLowerCase().indexOf(term) !== -1)) {
+            filtered.push(items[i]);
+        }
+    }
+    
+    if (filtered.length === 0) {
+        document.getElementById('content').innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">لا توجد نتائج للبحث</div></div>';
+        return;
+    }
+    
+    if (currentView === 'cards') renderCards(filtered);
+    else if (currentView === 'table') renderTable(filtered);
+    else if (currentView === 'list') renderList(filtered);
+}
+
+function sendSelectedWhatsApp() {
+    var selected = [];
+    for (var i = 0; i < shortages.length; i++) {
+        if (shortages[i].selected) {
+            selected.push(shortages[i]);
+        }
+    }
+    
+    if (selected.length === 0) {
+        alert('❌ الرجاء تحديد أصناف أولاً');
+        return;
+    }
+    
+    var text = 'قائمة النواقص المحددة\n━━━━━━━━━━━━━━━━━━\n\n';
+    for (var i = 0; i < selected.length; i++) {
+        var item = selected[i];
+        text += (i + 1) + '. ' + item.name + '\n';
+        text += '   النوع: ' + getTypeName(item.type) + '\n';
+        text += '   الكمية: ' + item.quantity + '\n';
+        if (item.customerRequest) {
+            text += '   👤 مطلوب من: ' + item.customerName + '\n';
+        }
+        text += '\n';
+    }
+    text += '━━━━━━━━━━━━━━━━━━\nالإجمالي: ' + selected.length + ' صنف';
+    
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+
+window.onload = function() {
+    loadSettings();
+    loadData();
+    loadItems();
+    console.log('✅ النواقص - جاهز!');
+};
+</script>
+</body>
+</html>
